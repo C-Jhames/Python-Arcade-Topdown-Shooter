@@ -4,24 +4,28 @@ import random
 
 import arcade
 
+from Planes.plane import Plane
+
+from Ocean_Background import OceanBackground
+
 WIDTH = 640
 HEIGHT = 720
 SPAWN_INTERVAL = 1.4
 ASSETS = ":resources:images/space_shooter/"
 
-
-class EnemyPlane(arcade.Sprite):
-    """The movement and firing behavior of one enemy plane."""
+class EnemyPlane(Plane):
+    """TAn enemy that flies down and fires automatically."""
 
     def __init__(self, x, y):
-        super().__init__(ASSETS + "playerShip1_orange.png", scale=0.55)
-        self.position = x, y
+        super().__init__(ASSETS + "playerShip1_orange.png", x, y, speed=115)
+        self.scale = 0.55
         self.angle = 180
-        self.speed = 115  # Pixels per second
+        self.move_down()
         self.shot_cooldown = 0.75
 
     def update(self, delta_time):
-        self.center_y -= self.speed * delta_time
+        # Let the parent class move the enemy, tehn count down to its next shot.
+        super().update(delta_time)
         self.shot_cooldown -= delta_time
 
     def shoot(self):
@@ -31,13 +35,29 @@ class EnemyPlane(arcade.Sprite):
         self.shot_cooldown = 1.15
         return bullet
 
+class HeroPlane(Plane):
+    def __init__(self, x, y):   
+        super().__init__(ASSETS + "playerShip1_blue.png", x, y, speed = 300)
+        self.scale = 0.55
+
 
 class EnemyDemo(arcade.Window):
     def __init__(self):
         super().__init__(WIDTH, HEIGHT, "CS 122 | Enemy Plane Demo")
         self.background_color = (14, 24, 41)
+        self.ocean = OceanBackground(WIDTH, HEIGHT)
         self.enemies = arcade.SpriteList()
         self.enemy_bullets = arcade.SpriteList()
+        self.player_bullets = arcade.SpriteList()
+        #Start the blue hero near the bottom center.
+        self.hero = HeroPlane(WIDTH / 2, 65)
+        self.hero_sprites = arcade.SpriteList()
+        self.hero_sprites.append(self.hero)
+        self.held_keys = set()
+
+        #add game over
+        self.game_over = False
+
         self.time_until_spawn = SPAWN_INTERVAL
         self.spawn_enemy()
 
@@ -47,10 +67,53 @@ class EnemyDemo(arcade.Window):
 
     def on_draw(self):
         self.clear()
+        self.ocean.draw()
+
+        #When the round ends, draw only the message on a blank screen.
+        if self.game_over:
+            arcade.draw_text(
+                "GAME OVER", WIDTH / 2 + 3, HEIGHT / 2 - 3,
+                (6, 12, 18), 56, bold = True,
+                anchor_x = "center", anchor_y = "center",
+            )
+            arcade.draw_text(
+                "GAME OVER", WIDTH / 2, HEIGHT / 2,
+                (255, 80, 80), 56, bold=True,
+                anchor_x="center", anchor_y="center",
+            )
+            arcade.draw_text(
+                "Esc to exit", WIDTH / 2, HEIGHT / 2 - 58,
+                (220, 232, 240), 15,
+                anchor_x="center", anchor_y="center",
+            )
+            return
+        
         self.enemies.draw()
+        self.hero_sprites.draw()
         self.enemy_bullets.draw()
+        #Draw any blue test bullets currently on the screen
+        self.player_bullets.draw()
 
     def on_update(self, delta_time):
+        #Freeze the game once the rounf ends.
+        if self.game_over:
+            return
+        #scroll the ocean and animate the waves each frame
+        self.ocean.update(delta_time)
+
+        # Turn the held arrow keys into a movement direction.
+        keys = self.held_keys
+        dx = int(arcade.key.RIGHT in keys) - int(arcade.key.LEFT in keys)
+        dy = int(arcade.key.UP in keys) - int(arcade.key.DOWN in keys)
+        self.hero.set_direction(dx, dy)
+        self.hero.update(delta_time)
+
+        # Keep the blue plane fully inside the window.
+        half_width = self.hero.width / 2
+        half_height = self.hero.height / 2
+        self.hero.center_x = max(half_width, min(WIDTH - half_width, self.hero.center_x))
+        self.hero.center_y = max(half_height, min(HEIGHT - half_height, self.hero.center_y))
+        
         self.time_until_spawn -= delta_time
         if self.time_until_spawn <= 0:
             self.spawn_enemy()
@@ -66,13 +129,43 @@ class EnemyDemo(arcade.Window):
 
         for bullet in list(self.enemy_bullets):
             bullet.center_y -= 275 * delta_time
-            if bullet.top < 0:
+
+            #Check whether a yellow bullet hit the blue hero.
+            if arcade. check_for_collision(bullet, self.hero):
+                self.hero.take_damage()
+                bullet.remove_from_sprite_lists()
+                self.game_over = self.hero.is_destroyed()
+                if self.game_over:
+                    return
+            elif bullet.top < 0:
+                bullet.remove_from_sprite_lists()
+
+        for bullet in list(self.player_bullets):
+            #Move the blue bullet upward each frame.
+            bullet.center_y += 400 * delta_time
+
+            #If the bullet touches an enemy, damage it and remove the bullet.
+            hits = arcade.check_for_collision_with_list(bullet, self.enemies)
+            if hits:
+                hits[0].take_damage()
+                bullet.remove_from_sprite_lists()
+            elif bullet.bottom > HEIGHT:
                 bullet.remove_from_sprite_lists()
 
     def on_key_press(self, symbol, modifiers):
+        self.held_keys.add(symbol)
         if symbol == arcade.key.ESCAPE:
             self.close()
+        elif symbol == arcade.key.SPACE:
+            # Create a blue test bullet at the bottom center of the window.
+            bullet = arcade.SpriteSolidColor(5, 16, color=(80, 200, 225))
+            # Start the shot at the blue hero's nose.
+            bullet.center_x = self.hero.center_x
+            bullet.bottom = self.hero.top
+            self.player_bullets.append(bullet)
 
+    def on_key_release(self, symbol, modifiers):
+        self.held_keys.discard(symbol)
 
 if __name__ == "__main__":
     window = EnemyDemo()

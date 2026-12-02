@@ -1,4 +1,3 @@
-
 import math
 import random
 import arcade
@@ -8,15 +7,15 @@ from PIL import Image   # Pillow gets installed automatically with arcade
 SCROLL_SPEED = 60       # how fast the water moves UP (pixels per second)
 PIXEL_SIZE = 4          # how chunky the pixels are (try 3, 4, 6, 8)
 TILE_PIXELS = 64        # tile size in "art pixels" (64 x 64)
-WHITECAPS = 18          # how many whitecaps per tile (more = choppier)
+WHITECAPS = 6           # how many whitecaps per tile (more = choppier)
 SWELLS = 6              # how many wavy dark swell lines per tile
 ANIM_FPS = 4            # how many times per second the waves wiggle
 
 # color palette
-DEEP = (16, 56, 168)        # darkest blue
-WATER = (32, 96, 216)       # main blue
-LIGHT = (80, 160, 248)      # light blue (just under the foam)
-FOAM = (240, 248, 255)      # white foam
+DEEP = (8, 20, 32)          # darkest blue
+WATER = (14, 31, 46)        # main blue
+LIGHT = (24, 47, 64)        # light blue (just under the foam)
+FOAM = (42, 70, 86)         # white foam
 
 
 def make_tile(frame, num_frames):
