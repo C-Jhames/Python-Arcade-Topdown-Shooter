@@ -118,7 +118,9 @@ class EnemyDemo(arcade.Window):
         elif symbol == arcade.key.SPACE:
             # Create a blue test bullet at the bottom center of the window.
             bullet = arcade.SpriteSolidColor(5, 16, color=(80, 200, 225))
-            bullet.position = WIDTH / 2, 30
+            # Start the shot at the blue hero's nose.
+            bullet.center_x = self.hero.center_x
+            bullet.bottom = self.hero.top
             self.player_bullets.append(bullet)
 
     def on_key_release(self, symbol, modifiers):
