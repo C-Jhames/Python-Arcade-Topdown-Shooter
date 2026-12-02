@@ -13,7 +13,7 @@ class Plane(arcade.Sprite):
         self.bullet_direction = bullet_direction
         self.fire_delay = 0.25
         self.shot_timer = 0.0
-        self. hit_timer = 0.0
+        self.hit_timer = 0.0
         self.move_x = 0.0
         self.move_y = 0.0
 
