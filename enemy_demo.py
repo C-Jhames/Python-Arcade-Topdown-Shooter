@@ -17,10 +17,17 @@ class EnemyPlane(Plane):
     """TAn enemy that flies down and fires automatically."""
 
     def __init__(self, x, y):
-        super().__init__(ASSETS + "playerShip1_orange.png", x, y, speed=115)
+        super().__init__(ASSETS + "playerShip1_orange.png", x, y, speed=150)
         self.scale = 0.55
         self.angle = 180
-        self.move_down()
+
+        #pick a landing point within 160 pixels of the spawn position.
+        target_x = x + random.randint(-160, 160)
+        target_x = max(40, min(WIDTH - 40, target_x))
+
+        # FLy downward while drifting toward that point.
+        self.set_direction((target_x - x) / y, -1)
+
         self.shot_cooldown = 0.75
 
     def update(self, delta_time):
@@ -49,6 +56,7 @@ class EnemyDemo(arcade.Window):
         self.enemies = arcade.SpriteList()
         self.enemy_bullets = arcade.SpriteList()
         self.player_bullets = arcade.SpriteList()
+        
         #Start the blue hero near the bottom center.
         self.hero = HeroPlane(WIDTH / 2, 65)
         self.hero_sprites = arcade.SpriteList()
@@ -143,6 +151,15 @@ class EnemyDemo(arcade.Window):
         for bullet in list(self.player_bullets):
             #Move the blue bullet upward each frame.
             bullet.center_y += 400 * delta_time
+
+            # Remove both bullets when a blue shot hits a yellow shot.
+            bullet_hits = arcade.check_for_collision_with_list(
+                bullet, self.enemy_bullets
+            )
+            if bullet_hits:
+                bullet_hits[0].remove_from_sprite_lists()
+                bullet.remove_from_sprite_lists()
+                continue
 
             #If the bullet touches an enemy, damage it and remove the bullet.
             hits = arcade.check_for_collision_with_list(bullet, self.enemies)
