@@ -6,11 +6,12 @@ import arcade
 
 from Planes.plane import Plane
 
+from Ocean_Background import OceanBackground
+
 WIDTH = 640
 HEIGHT = 720
 SPAWN_INTERVAL = 1.4
 ASSETS = ":resources:images/space_shooter/"
-
 
 class EnemyPlane(Plane):
     """TAn enemy that flies down and fires automatically."""
@@ -44,6 +45,7 @@ class EnemyDemo(arcade.Window):
     def __init__(self):
         super().__init__(WIDTH, HEIGHT, "CS 122 | Enemy Plane Demo")
         self.background_color = (14, 24, 41)
+        self.ocean = OceanBackground(WIDTH, HEIGHT)
         self.enemies = arcade.SpriteList()
         self.enemy_bullets = arcade.SpriteList()
         self.player_bullets = arcade.SpriteList()
@@ -62,6 +64,7 @@ class EnemyDemo(arcade.Window):
 
     def on_draw(self):
         self.clear()
+        self.ocean.draw()
         self.enemies.draw()
         self.hero_sprites.draw()
         self.enemy_bullets.draw()
@@ -69,7 +72,9 @@ class EnemyDemo(arcade.Window):
         self.player_bullets.draw()
 
     def on_update(self, delta_time):
-                # Turn the held arrow keys into a movement direction.
+        #scroll the ocean and animate the waves each frame
+        self.ocean.update(delta_time)
+        # Turn the held arrow keys into a movement direction.
         keys = self.held_keys
         dx = int(arcade.key.RIGHT in keys) - int(arcade.key.LEFT in keys)
         dy = int(arcade.key.UP in keys) - int(arcade.key.DOWN in keys)
