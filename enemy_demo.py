@@ -34,6 +34,11 @@ class EnemyPlane(Plane):
         self.shot_cooldown = 1.15
         return bullet
 
+class HeroPlane(Plane):
+    def __init__(self, x, y):   
+        super().__init__(ASSETS + "playerShip1_blue.png", x, y, speed = 300)
+        self.scale = 0.55
+
 
 class EnemyDemo(arcade.Window):
     def __init__(self):
@@ -42,6 +47,12 @@ class EnemyDemo(arcade.Window):
         self.enemies = arcade.SpriteList()
         self.enemy_bullets = arcade.SpriteList()
         self.player_bullets = arcade.SpriteList()
+        #Start the blue hero near the bottom center.
+        self.hero = HeroPlane(WIDTH / 2, 65)
+        self.hero_sprites = arcade.SpriteList()
+        self.hero_sprites.append(self.hero)
+        self.held_keys = set()
+
         self.time_until_spawn = SPAWN_INTERVAL
         self.spawn_enemy()
 
@@ -52,11 +63,25 @@ class EnemyDemo(arcade.Window):
     def on_draw(self):
         self.clear()
         self.enemies.draw()
+        self.hero_sprites.draw()
         self.enemy_bullets.draw()
         #Draw any blue test bullets currently on the screen
         self.player_bullets.draw()
 
     def on_update(self, delta_time):
+                # Turn the held arrow keys into a movement direction.
+        keys = self.held_keys
+        dx = int(arcade.key.RIGHT in keys) - int(arcade.key.LEFT in keys)
+        dy = int(arcade.key.UP in keys) - int(arcade.key.DOWN in keys)
+        self.hero.set_direction(dx, dy)
+        self.hero.update(delta_time)
+
+        # Keep the blue plane fully inside the window.
+        half_width = self.hero.width / 2
+        half_height = self.hero.height / 2
+        self.hero.center_x = max(half_width, min(WIDTH - half_width, self.hero.center_x))
+        self.hero.center_y = max(half_height, min(HEIGHT - half_height, self.hero.center_y))
+        
         self.time_until_spawn -= delta_time
         if self.time_until_spawn <= 0:
             self.spawn_enemy()
@@ -87,6 +112,7 @@ class EnemyDemo(arcade.Window):
                 bullet.remove_from_sprite_lists()
 
     def on_key_press(self, symbol, modifiers):
+        self.held_keys.add(symbol)
         if symbol == arcade.key.ESCAPE:
             self.close()
         elif symbol == arcade.key.SPACE:
@@ -94,6 +120,9 @@ class EnemyDemo(arcade.Window):
             bullet = arcade.SpriteSolidColor(5, 16, color=(80, 200, 225))
             bullet.position = WIDTH / 2, 30
             self.player_bullets.append(bullet)
+
+    def on_key_release(self, symbol, modifiers):
+        self.held_keys.discard(symbol)
 
 if __name__ == "__main__":
     window = EnemyDemo()
