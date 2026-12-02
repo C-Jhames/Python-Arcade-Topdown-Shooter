@@ -68,17 +68,31 @@ class EnemyDemo(arcade.Window):
     def on_draw(self):
         self.clear()
         self.ocean.draw()
+
+        #When the round ends, draw only the message on a blank screen.
+        if self.game_over:
+            arcade.draw_text(
+                "GAME OVER", WIDTH / 2 + 3, HEIGHT / 2 - 3,
+                (6, 12, 18), 56, bold = True,
+                anchor_x = "center", anchor_y = "center",
+            )
+            arcade.draw_text(
+                "GAME OVER", WIDTH / 2, HEIGHT / 2,
+                (255, 80, 80), 56, bold=True,
+                anchor_x="center", anchor_y="center",
+            )
+            arcade.draw_text(
+                "Esc to exit", WIDTH / 2, HEIGHT / 2 - 58,
+                (220, 232, 240), 15,
+                anchor_x="center", anchor_y="center",
+            )
+            return
+        
         self.enemies.draw()
         self.hero_sprites.draw()
         self.enemy_bullets.draw()
         #Draw any blue test bullets currently on the screen
         self.player_bullets.draw()
-        #show the game over update result
-        if self.game_over:
-            arcade.draw_text(
-                "GAME OVER", WIDTH / 2, HEIGHT / 2,
-                arcade.color.WHITE, 36, anchor_x = "center", anchor_y = "center",
-            )
 
     def on_update(self, delta_time):
         #Freeze the game once the rounf ends.
