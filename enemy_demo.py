@@ -55,6 +55,9 @@ class EnemyDemo(arcade.Window):
         self.hero_sprites.append(self.hero)
         self.held_keys = set()
 
+        #add game over
+        self.game_over = False
+
         self.time_until_spawn = SPAWN_INTERVAL
         self.spawn_enemy()
 
@@ -70,10 +73,20 @@ class EnemyDemo(arcade.Window):
         self.enemy_bullets.draw()
         #Draw any blue test bullets currently on the screen
         self.player_bullets.draw()
+        #show the game over update result
+        if self.game_over:
+            arcade.draw_text(
+                "GAME OVER", WIDTH / 2, HEIGHT / 2,
+                arcade.color.WHITE, 36, anchor_x = "center", anchor_y = "center",
+            )
 
     def on_update(self, delta_time):
+        #Freeze the game once the rounf ends.
+        if self.game_over:
+            return
         #scroll the ocean and animate the waves each frame
         self.ocean.update(delta_time)
+
         # Turn the held arrow keys into a movement direction.
         keys = self.held_keys
         dx = int(arcade.key.RIGHT in keys) - int(arcade.key.LEFT in keys)
@@ -102,8 +115,17 @@ class EnemyDemo(arcade.Window):
 
         for bullet in list(self.enemy_bullets):
             bullet.center_y -= 275 * delta_time
-            if bullet.top < 0:
+
+            #Check whether a yellow bullet hit the blue hero.
+            if arcade. check_for_collision(bullet, self.hero):
+                self.hero.take_damage()
                 bullet.remove_from_sprite_lists()
+                self.game_over = self.hero.is_destroyed()
+                if self.game_over:
+                    return
+            elif bullet.top < 0:
+                bullet.remove_from_sprite_lists()
+
         for bullet in list(self.player_bullets):
             #Move the blue bullet upward each frame.
             bullet.center_y += 400 * delta_time
