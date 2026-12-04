@@ -13,6 +13,11 @@ python enemy_demo.py
 ```
 The plan sprites come with Arcade. The game generates the ocean background when it starts.
 
+Note - If python arcade is already downloaded inside .venv, then run this command:
+''' bash
+python enemy_demo.py
+'''
+
 ## How to play
 
 Fly the blue hero over the ocean, shoot down orange enemy planes, and dodge their yellow bullets.
