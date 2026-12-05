@@ -8,7 +8,7 @@ Install Python 3, then clone this repository and open the project folder in a te
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install arcade == 3.3.3
+python -m pip install arcade==3.3.3
 python enemy_demo.py
 ```
 The plan sprites come with Arcade. The game generates the ocean background when it starts.
